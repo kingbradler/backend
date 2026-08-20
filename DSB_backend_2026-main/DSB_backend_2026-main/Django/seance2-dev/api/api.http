@@ -1,0 +1,30 @@
+### CATEGORIES
+GET http://localhost:8000/api/v1/produits/
+
+### Create product
+POST http://localhost:8000/api/v1/produits/create/
+Content-Type: application/json
+
+{
+    "nom": "Produit 5",    "description": "Une description du produit 5",
+        "prix": "100.00",
+        "stock": 0,
+        "is_in_stock": false
+    "description": "Une description du produit 5",
+    "prix": 100.00,
+    "stock": 0
+}
+
+
+### Users
+PUT http://localhost:8000/api/v1/produits/3/update/
+Content-Type: application/json
+
+{
+    "nom": "Produit 3 updated",
+    "description": "Une description du produit 3 updated",
+    "prix": 100.00,
+    "stock": 0
+}
+###
+DELETE http://localhost:8000/api/v1/produits/3/delete/

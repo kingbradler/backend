@@ -1,0 +1,355 @@
+@baseUrl = http://localhost:8000/api/v1
+
+### ============================================================
+### 0. INSCRIPTION - creer un utilisateur de test (endpoint public)
+### Le REST Client conserve les cookies entre les requetes de ce fichier,
+### donc le Login plus bas suffira pour authentifier tout le reste.
+### ============================================================
+
+# @name createUser
+POST {{baseUrl}}/users/
+Content-Type: application/json
+
+
+{
+    "username": "Spoulecode",
+    "email": "s.traore@edu.umi.ac.ma",
+    "password": "azerty123",
+    "phone_number": "0102030405"
+}
+
+### Id du user cree, reutilisable dans les requetes suivantes : {{createUser.response.body.$.id}}
+
+
+### ============================================================
+### 1. AUTH (cookies HTTPOnly access_token / refresh_token)
+### ============================================================
+
+### Login : identifiant = email (USERNAME_FIELD = "email")
+POST {{baseUrl}}/auth/login/
+Content-Type: application/json
+
+{
+    "email": "s.traore@edu.umi.ac.ma",
+    "password": "azerty123"
+}
+
+### Me : verifie que le cookie access_token authentifie bien la requete
+GET {{baseUrl}}/auth/me/
+
+### Refresh : repose un nouveau access_token a partir du cookie refresh_token
+POST {{baseUrl}}/auth/refresh/
+
+
+### ============================================================
+### 2. USERS - CRUD complet
+### create = public, tout le reste necessite d'etre connecte (voir Login ci-dessus)
+### ============================================================
+
+### Create user (inscription publique, pas besoin d'etre connecte)
+POST {{baseUrl}}/users/
+Content-Type: application/json
+
+{
+    "username": "Aya",
+    "email": "aya@example.com",
+    "password": "azerty123",
+    "phone_number": "0102030405"
+}
+
+### List users (necessite d'etre connecte)
+GET {{baseUrl}}/users/
+
+### Get user detail (necessite d'etre connecte)
+GET {{baseUrl}}/users/10/
+
+### Update user - PUT remplace tous les champs (necessite d'etre connecte)
+PUT {{baseUrl}}/users/1/
+Content-Type: application/json
+
+{
+    "username": "Aya",
+    "email": "aya.updated@example.com",
+    "password": "azerty123",
+    "phone_number": "0102030406"
+}
+
+### Delete user (necessite d'etre connecte)
+DELETE {{baseUrl}}/users/1/
+
+
+### ============================================================
+### 3. VERIFICATION EMAIL
+### ============================================================
+
+### Create user avec une vraie adresse email -> declenche l'envoi du mail de verification
+POST {{baseUrl}}/users/
+Content-Type: application/json
+
+{
+    "username": "CEEAM",
+    "email": "ceeam.meknes2016@gmail.com",
+    "password": "azerty123"
+}
+
+### Verify email : remplacer <uidb64> et <token> par les valeurs du lien recu par mail
+### (le lien complet est aussi directement cliquable/copiable depuis l'email)
+GET {{baseUrl}}/auth/verify-email/<uidb64>/<token>/
+
+### Verifier que is_verified est passe a true (necessite d'etre connecte avec ce user)
+GET {{baseUrl}}/users/1/
+
+
+### ============================================================
+### 4. PRODUITS
+### list/detail = public. update/delete = connecte. create = connecte
+### ET doit avoir la permission Django "api.add_produit" (voir CanCreateProduct)
+### -> se connecter avec un compte admin/superuser pour ce test precis.
+### ============================================================
+
+### List produits
+GET {{baseUrl}}/produits/
+
+### Detail produit
+GET {{baseUrl}}/produits/1/
+
+### Create produit (necessite la permission api.add_produit)
+POST {{baseUrl}}/produits/create/
+Content-Type: application/json
+
+{
+    "nom": "Produit de test",
+    "description": "Une description du produit de test",
+    "prix": 100.00,
+    "stock": 10
+}
+
+### Update produit (necessite d'etre connecte)
+PUT {{baseUrl}}/produits/3/update/
+Content-Type: application/json
+
+{
+    "nom": "Produit 3 updated",
+    "description": "Une description du produit 3 updated",
+    "prix": 100.00,
+    "stock": 0
+}
+
+### Delete produit (necessite d'etre connecte)
+DELETE {{baseUrl}}/produits/3/delete/
+
+
+### ============================================================
+### 5. CATEGORIES - CRUD complet (necessite d'etre connecte pour create/update/delete)
+### ============================================================
+
+### List categories
+GET {{baseUrl}}/categories/
+
+### Create categorie
+POST {{baseUrl}}/categories/
+Content-Type: application/json
+
+{
+    "nom": "Informatique",
+    "description": "Ordinateurs et accessoires"
+}
+
+### Get categorie detail
+GET {{baseUrl}}/categories/1/
+
+### Update categorie
+PUT {{baseUrl}}/categories/1/
+Content-Type: application/json
+
+{
+    "nom": "Informatique",
+    "description": "Ordinateurs, accessoires et peripheriques"
+}
+
+### Delete categorie
+DELETE {{baseUrl}}/categories/1/
+
+
+### ============================================================
+### 6. ORDERS - CRUD complet (necessite d'etre connecte)
+### ============================================================
+
+### List orders
+GET {{baseUrl}}/orders/
+
+### Create order (user = id d'un User existant, products = liste d'ids de Produit)
+POST {{baseUrl}}/orders/
+Content-Type: application/json
+
+{
+    "user": 1,
+    "products": [1],
+    "quantity": 2,
+    "status": "pending"
+}
+
+### Get order detail
+GET {{baseUrl}}/orders/1/
+
+### Update order
+PUT {{baseUrl}}/orders/1/
+Content-Type: application/json
+
+{
+    "user": 1,
+    "products": [1],
+    "quantity": 3,
+    "status": "completed"
+}
+
+### Delete order
+DELETE {{baseUrl}}/orders/1/
+
+
+### ============================================================
+### 7. ORDER-ITEMS - CRUD complet (necessite d'etre connecte)
+### ============================================================
+
+### List order items
+GET {{baseUrl}}/order-items/
+
+### Create order item (order = id d'un Order existant, produit = id d'un Produit existant)
+POST {{baseUrl}}/order-items/
+Content-Type: application/json
+
+{
+    "order": 1,
+    "produit": 1,
+    "quantity": 2
+}
+
+### Get order item detail
+GET {{baseUrl}}/order-items/1/
+
+### Update order item
+PUT {{baseUrl}}/order-items/1/
+Content-Type: application/json
+
+{
+    "order": 1,
+    "produit": 1,
+    "quantity": 5
+}
+
+### Delete order item
+DELETE {{baseUrl}}/order-items/1/
+
+
+### ============================================================
+### 8. REVIEWS - CRUD complet (necessite d'etre connecte)
+### unique_together (user, produit) : changer user/produit si 400 "deja review"
+### ============================================================
+
+### List reviews
+GET {{baseUrl}}/reviews/
+
+### Create review
+POST {{baseUrl}}/reviews/
+Content-Type: application/json
+
+{
+    "user": 1,
+    "produit": 1,
+    "note": 5,
+    "commentaire": "Tres bon produit !"
+}
+
+### Get review detail
+GET {{baseUrl}}/reviews/1/
+
+### Update review
+PUT {{baseUrl}}/reviews/1/
+Content-Type: application/json
+
+{
+    "user": 1,
+    "produit": 1,
+    "note": 4,
+    "commentaire": "Finalement tres bon, mais livraison lente."
+}
+
+### Delete review
+DELETE {{baseUrl}}/reviews/1/
+
+
+### ============================================================
+### 9. ADRESSES - CRUD complet (necessite d'etre connecte)
+### ============================================================
+
+### List adresses
+GET {{baseUrl}}/adresses/
+
+### Create adresse
+POST {{baseUrl}}/adresses/
+Content-Type: application/json
+
+{
+    "user": 1,
+    "rue": "12 rue des Lilas",
+    "ville": "Abidjan",
+    "code_postal": "00225",
+    "pays": "Cote d'Ivoire"
+}
+
+### Get adresse detail
+GET {{baseUrl}}/adresses/1/
+
+### Update adresse
+PUT {{baseUrl}}/adresses/1/
+Content-Type: application/json
+
+{
+    "user": 1,
+    "rue": "14 rue des Lilas",
+    "ville": "Abidjan",
+    "code_postal": "00225",
+    "pays": "Cote d'Ivoire"
+}
+
+### Delete adresse
+DELETE {{baseUrl}}/adresses/1/
+
+
+### ============================================================
+### 10. FILTRES, RECHERCHE, TRI, PAGINATION
+### ============================================================
+
+### Produits - filtrage manuel (categorie, stock, recherche texte, tri whitelist, pagination)
+GET {{baseUrl}}/produits/?categorie=1&is_in_stock=true&search=produit&ordering=-prix
+
+### Produits - page 2
+GET {{baseUrl}}/produits/?page=2
+
+### Categories - django-filter (filterset_fields) + SearchFilter + OrderingFilter
+GET {{baseUrl}}/categories/?nom=Informatique
+
+### Categories - recherche texte libre
+GET {{baseUrl}}/categories/?search=info&ordering=nom
+
+### Orders - filtre exact sur le statut + tri (necessite d'etre connecte)
+GET {{baseUrl}}/orders/?status=pending&ordering=-order_id
+
+### Order-items - tous les elements d'une commande donnee
+GET {{baseUrl}}/order-items/?order=1
+
+### Reviews - FilterSet declaratif (api/filters.py) : plage de notes
+GET {{baseUrl}}/reviews/?note_min=4&note_max=5
+
+### Reviews - recherche sur le commentaire / le nom du produit
+GET {{baseUrl}}/reviews/?search=lent
+
+### Adresses - filtre sur ville/pays, restreint a l'utilisateur connecte (sauf staff)
+GET {{baseUrl}}/adresses/?ville=Abidjan
+
+
+### ============================================================
+### 11. LOGOUT - a executer en dernier (blackliste le refresh_token, supprime les cookies)
+### ============================================================
+
+POST {{baseUrl}}/auth/logout/
